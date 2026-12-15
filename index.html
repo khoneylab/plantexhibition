@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리 학교 식물 표본전</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="club" id="club"></span>
+    <h1 id="title"></h1>
+    <p id="subtitle"></p>
+  </header>
+
+  <input class="search" id="q" type="search" placeholder="🔍 식물 이름이나 과 이름으로 찾기">
+  <main class="grid" id="grid"></main>
+  <p class="empty" id="empty">찾는 식물이 없어요 🍂</p>
+
+  <footer id="foot"></footer>
+</div>
+
+<script src="data.js"></script>
+<script src="preview.js"></script>
+<script>
+  const pad = n => String(n).padStart(2, "0");
+  document.title = SITE.title;
+  club.textContent = SITE.club;
+  title.textContent = SITE.title;
+  subtitle.textContent = SITE.subtitle;
+  foot.textContent = `© ${new Date().getFullYear()} ${SITE.club}`;
+
+  grid.innerHTML = PLANTS.map(p => `
+    <a class="tile" href="plant.html?no=${p.no}${PV}" data-key="${p.name} ${p.family} ${p.sci}">
+      <div class="thumb">
+        <span class="num">No.${pad(p.no)}</span>
+        <img src="images/${pad(p.no)}.jpg" alt="${p.name}" onerror="this.replaceWith('${p.emoji}')">
+      </div>
+      <div class="meta"><b>${p.name}</b><span>${p.family}</span></div>
+    </a>`).join("");
+
+  q.addEventListener("input", () => {
+    const k = q.value.trim().toLowerCase();
+    let shown = 0;
+    grid.querySelectorAll(".tile").forEach(t => {
+      const ok = t.dataset.key.toLowerCase().includes(k);
+      t.style.display = ok ? "" : "none";
+      if (ok) shown++;
+    });
+    empty.style.display = shown ? "none" : "block";
+  });
+</script>
+</body>
+</html>

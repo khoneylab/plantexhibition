@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>식물 표본</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script src="data.js"></script>
+<script src="preview.js"></script>
+<script>
+  const pad = n => String(n).padStart(2, "0");
+  const no = Number(new URLSearchParams(location.search).get("no"));
+  const i = PLANTS.findIndex(p => p.no === no);
+  const app = document.getElementById("app");
+
+  if (i < 0) {
+    app.innerHTML = `<div class="hero"><h1>🍂 표본을 찾을 수 없어요</h1>
+      <p><a href="index.html" style="color:var(--green-d)">전체 표본 보러 가기 →</a></p></div>`;
+  } else {
+    const p = PLANTS[i];
+    const prev = PLANTS[(i - 1 + PLANTS.length) % PLANTS.length];
+    const next = PLANTS[(i + 1) % PLANTS.length];
+    const c = p.collect || {};
+    const val = v => v && v.trim() ? v : "—";
+    document.title = `${p.name} | ${SITE.title}`;
+
+    app.innerHTML = `
+      <div class="topbar">
+        <a href="index.html">← 전체 표본</a>
+        <span>${SITE.club}</span>
+      </div>
+
+      <div class="photo">
+        <img src="images/${pad(p.no)}.jpg" alt="${p.name}" onerror="this.replaceWith('${p.emoji}')">
+      </div>
+
+      <div class="title">
+        <span class="badge">표본 No.${pad(p.no)}</span>
+        <h1>${p.name}</h1>
+        <div class="sci">${p.sci}</div>
+      </div>
+      <p class="summary">${p.summary}</p>
+
+      <div class="facts">
+        <div><small>분류</small><strong>${p.family}</strong></div>
+        <div><small>꽃 피는 때</small><strong>${p.bloom}</strong></div>
+        <div><small>생활형</small><strong>${p.type}</strong></div>
+      </div>
+
+      <section class="box">
+        <h2>🔎 이런 특징이 있어요</h2>
+        <ul>${p.features.map(f => `<li>${f}</li>`).join("")}</ul>
+      </section>
+
+      <section class="box observe">
+        <h2>👀 표본에서 찾아보세요</h2>
+        <p>${p.observe}</p>
+      </section>
+
+      <section class="box fact">
+        <h2>💡 알고 있나요?</h2>
+        <p>${p.fact}</p>
+      </section>
+
+      <section class="box">
+        <h2>📋 채집 기록</h2>
+        <dl class="collect">
+          <dt>채집 장소</dt><dd>${val(c.place)}</dd>
+          <dt>채집 날짜</dt><dd>${val(c.date)}</dd>
+          <dt>채집·제작</dt><dd>${val(c.by)}</dd>
+        </dl>
+      </section>
+
+      <nav class="pager">
+        <a href="plant.html?no=${prev.no}${PV}">← ${prev.name}</a>
+        <a class="home" href="index.html${PV ? "?preview=1" : ""}">전체 보기</a>
+        <a href="plant.html?no=${next.no}${PV}">${next.name} →</a>
+      </nav>`;
+  }
+</script>
+</body>
+</html>
